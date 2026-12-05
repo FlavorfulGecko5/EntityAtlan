@@ -846,7 +846,7 @@ void main_inner(const fspath EXEDIR) {
 	/*
 	* REMEMBER TO UPDATE VERSION NUMBER
 	*/
-	atlog("Atlan Resource Extractor v4.2.1 by FlavorfulGecko5");
+	atlog("Atlan Resource Extractor v4.3 by FlavorfulGecko5");
 
 	// TODO: This is not guaranteed to be reliable. But for all intents and purposes this should work
 	// Would need to add OS API calls to guarantee the right path

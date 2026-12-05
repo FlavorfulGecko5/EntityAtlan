@@ -396,7 +396,7 @@ bool IsStudioMod(const char* path) {
 // Must account for this by using the exe directory instead of "." where applicable
 void PackagerInitialize(int argc, char* argv[]) {
 
-	atlog("Atlan Mod Packager 3.0 by FlavorfulGecko5");
+	atlog("Atlan Mod Packager 3.1 by FlavorfulGecko5");
 
 	// The packager also needs COM for the file dialogs
 	if (!idImageEncodingContext::COMThreadInit()) {
