@@ -524,6 +524,12 @@ bool idImageEncodingContext::ConvertLegacy(char* OLD, const size_t OLDSIZE, idIm
 		
 		ImageMipInfo& m = img.mipinfos[i];
 
+		// Some legacy mods do this...
+		if (m.flagIsCompressed > 0) {
+			atlog("   ERROR: This is a BIM file copy-pasted from the vanilla resources. Atlan cannot convert this file.");
+			return false;
+		}
+
 		if (m.IsSmall()) {
 			m.flagIsCompressed = 0;
 			m.compressedSize = m.decompressedSize;
@@ -572,7 +578,11 @@ bool idImageEncodingContext::ConvertLegacy(char* OLD, const size_t OLDSIZE, idIm
 	}
 	writer.popSizeStack();
 
-	check_debug(NEXT_MIP == rawbim.data + decompsize);
+	// Incase the above vanilla BIM check wasn't good enough...
+	if (NEXT_MIP != rawbim.data + decompsize) {
+		atlog("   ERROR: Image mip sizes are corrupted");
+		return false;
+	}
 
 	// Compress and write the streamdb mips
 	NEXT_MIP = PTR_MIPDATA;
