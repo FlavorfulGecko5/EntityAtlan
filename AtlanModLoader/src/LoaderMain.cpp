@@ -760,19 +760,23 @@ bool CleanupLastLoad(const fspath gamedir)
 	fspath pmspath = basedir / "packagemapspec.json";
 	fspath metapath = basedir / "meta.resources";
 	fspath soundmetapath = basedir / "sound/soundbanks/pc/soundmetadata.bin";
+	fspath soundmetaHHPC = basedir / "sound/soundbanks/hhpc/soundmetadata.bin";
 	fspath modsndpath =    basedir / "sound/soundbanks/pc/ATLANMOD.snd";
+	fspath hhpcsndpath =   basedir / "sound/soundbanks/hhpc/ATLANMOD.snd";
 
-	#define NUM_BACKUPS 4
+	#define NUM_BACKUPS 5
 	struct backup_t {
 		fspath path;
 		bool (*IsModded)(const fspath& path);
 		gamebit_t games;
+		bool mandatory;
 	};
 	const backup_t backupsList[NUM_BACKUPS] = {
-		{pmspath,       &IsModded_MapSpec,   game_all},
-		{metapath,      &IsModded_Meta,      game_all},
-		{soundmetapath, &IsModded_SoundMeta, game_all},
-		{manifestpath,  &IsModded_BuildManifest, game_eternal}
+		{pmspath,       &IsModded_MapSpec,       game_all, true},
+		{metapath,      &IsModded_Meta,          game_all, true},
+		{soundmetapath, &IsModded_SoundMeta,     game_all, true},
+		{soundmetaHHPC, &IsModded_SoundMeta,     game_darkages, false}, // Doubtful that the HHPC archives will ship on all storefronts
+		{manifestpath,  &IsModded_BuildManifest, game_eternal, true}
 	};
 
 	for(int i = 0; i < NUM_BACKUPS; i++) {
@@ -785,6 +789,9 @@ bool CleanupLastLoad(const fspath gamedir)
 
 		// Ensure the original file exists
 		if (!exists(original)) {
+			if(!BUP.mandatory)
+				continue;
+
 			atlog("FATAL ERROR: Could not find %ls", original.filename().c_str());
 			return false;
 		}
@@ -831,6 +838,9 @@ bool CleanupLastLoad(const fspath gamedir)
 	}
 	if (exists(modsndpath)) {
 		remove(modsndpath, lastCode);
+	}
+	if (exists(hhpcsndpath)) {
+		remove(hhpcsndpath, lastCode);
 	}
 
 	return true;
@@ -1296,9 +1306,7 @@ bool InjectorLoadMods(const fspath gamedir, const int argflags) {
 
 	if (audiosupermod.size() > 0) {
 		atlog("Constructing audio archives");
-
-		fspath soundsdir = basedir / "sound" / "soundbanks" / "pc";
-		ModBuilder::BuildAudioArchives(soundsdir, audiosupermod, g_game);
+		ModBuilder::BuildAudioArchives(gamedir, audiosupermod, g_game);
 	}
 
 	if (supermod.size() == 0 && audiosupermod.size() == 0) {
@@ -1314,7 +1322,7 @@ void InjectorMain(int argc, char* argv[], int& argflags) {
 
 	atlog(R"(
 ----------------------------------------------
-Atlan Mod Loader v%d.0 for DOOM: Eternal and DOOM: The Dark Ages
+Atlan Mod Loader v%d.1 for DOOM: Eternal and DOOM: The Dark Ages
 By FlavorfulGecko5
 With Special Thanks to: Proteh, Zwip-Zwap-Zapony, Tjoener, and many other talented modders!
 https://github.com/FlavorfulGecko5/EntityAtlan/

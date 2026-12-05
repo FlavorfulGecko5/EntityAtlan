@@ -117,5 +117,5 @@ namespace ModReader {
 }
 
 namespace ModBuilder {
-	void BuildAudioArchives(const fspath soundsfolder, const std::vector<ModFile*>& samplefiles, gamebit_t gameid);
+	void BuildAudioArchives(const fspath gamefolder, const std::vector<ModFile*>& samplefiles, gamebit_t gameid);
 }

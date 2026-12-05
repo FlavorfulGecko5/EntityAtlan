@@ -4,6 +4,7 @@
 #include "io/BinaryWriter.h"
 #include "io/BinaryReader.h"
 #include "hash/HashLib.h"
+#include "GlobalConfig.h"
 #include <cassert>
 #include <fstream>
 
@@ -114,8 +115,9 @@ void BuildSoundMetadata(const fspath soundsfolder, const uint32_t numSamples)
 	outwriter.close();
 }
 
-void ModBuilder::BuildAudioArchives(const fspath soundsfolder, const std::vector<ModFile*>& samplefiles, gamebit_t gameid)
+void ModBuilder::BuildAudioArchives(const fspath gamefolder, const std::vector<ModFile*>& samplefiles, gamebit_t gameid)
 {
+	const fspath soundsfolder = gamefolder / "base/sound/soundbanks/pc";
 	// To optimally support deferred loading of audio files, we assume that writing
 	// the meta blob containing every wem's RIFF header chunks is unnecessary
 	charbuffer_t DeferredBuffer;
@@ -201,4 +203,15 @@ void ModBuilder::BuildAudioArchives(const fspath soundsfolder, const std::vector
 	outwriter.close();
 
 	BuildSoundMetadata(soundsfolder, fileheader.samplecount);
+
+	/* Build the HHPC sound archive */
+	if(g_game != game_darkages)
+		return;
+	fspath hhpcfolder = gamefolder / "base/sound/soundbanks/hhpc";
+	if(!std::filesystem::is_directory(hhpcfolder))
+		return;
+
+	atlog("Building HHPC archives");
+	std::filesystem::copy(soundsfolder / "ATLANMOD.snd", hhpcfolder / "ATLANMOD.snd");
+	BuildSoundMetadata(hhpcfolder, fileheader.samplecount);
 }
