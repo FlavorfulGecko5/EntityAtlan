@@ -484,6 +484,9 @@ bool Patcher_DownloadConfig(const fspath& configpath) {
 	}
 	TriedDownloadingOnce = true;
 
+	if (std::filesystem::exists(CONFIG_MD5_PATH))
+		std::filesystem::remove(CONFIG_MD5_PATH);
+
 	// Need to do an existence check incase user deleted the config file
 	// or it otherwise doesn't exist
 	if (std::filesystem::exists(configpath)) {
@@ -496,7 +499,7 @@ bool Patcher_DownloadConfig(const fspath& configpath) {
 
 		charbuffer_t hostedMd5File;
 		FileReader::ReadFile(CONFIG_MD5_PATH, hostedMd5File);
-		std::filesystem::remove(CONFIG_MD5_PATH);
+		//std::filesystem::remove(CONFIG_MD5_PATH);
 		if (hostedMd5File.length != sizeof(HashLib::md5_t) * 2) {
 			atlog("ERROR: Incorrectly sized .md5 file");
 			return false;
@@ -523,5 +526,6 @@ bool Patcher_DownloadConfig(const fspath& configpath) {
 		atlog("FATAL ERROR: Failed to download patcher config");
 		return false;
 	}
+	std::filesystem::remove(CONFIG_MD5_PATH);
 	return true;
 }

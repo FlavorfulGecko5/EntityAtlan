@@ -5,7 +5,7 @@ const std::set<std::string> ONLINE_SAFE_DECLTYPES = {
 	"advancedscreenviewshake", 
 	"audiolog", "audiologstory", 
 	"automap", "automapplayerprofile", "automapproperties", "automapsoundprofile",
-	"campaign"
+	"campaign",
 	"env", 
 	"font", "fontfx", 
 	"fx", 
@@ -23,7 +23,7 @@ const std::set<std::string> ONLINE_SAFE_DECLTYPES = {
 	"lightrig", 
 	"lodgroup", 
 	"material2", 
-	//"md6def", 
+	"md6def", 
 	"modelasset", 
 	"particle", 
 	"particlestage", 
